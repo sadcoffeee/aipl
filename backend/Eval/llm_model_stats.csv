@@ -1,0 +1,2 @@
+model,calls,avg_latency_ms
+qwen14b-awq,178,5228.140449438202
