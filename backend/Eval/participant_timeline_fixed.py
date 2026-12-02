@@ -389,7 +389,6 @@ message_events["feedback_time"] = to_local_time(
 def classify_message_phase(row):
     message_time = row["timestamp"]
     submission_time = row["submission_time"]
-    feedback_time = row["feedback_time"]
 
     if pd.isna(submission_time):
         return "no_linked_submission"
@@ -400,12 +399,7 @@ def classify_message_phase(row):
     if message_time < submission_time:
         return "before_submission"
 
-    if pd.notna(feedback_time):
-        if message_time < feedback_time:
-            return "after_submission_before_feedback"
-        return "after_feedback"
-
-    return "after_submission_no_feedback"
+    return "after_submission"
 
 
 message_events["phase"] = message_events.apply(
@@ -413,6 +407,25 @@ message_events["phase"] = message_events.apply(
     axis=1,
 )
 
+# ============================================================
+# CHAT SUMMARY
+# ============================================================
+
+print("\n=== OVERALL CHAT COUNTS ===")
+print(
+    message_events["phase"]
+    .value_counts()
+)
+
+print("\n=== CHAT COUNTS PER PARTICIPANT ===")
+participant_chat_counts = (
+    message_events
+    .groupby(["code", "phase"])
+    .size()
+    .unstack(fill_value=0)
+)
+
+print(participant_chat_counts)
 
 # ============================================================
 # 5. COMBINE ALL EVENTS INTO ONE CHRONOLOGICAL TIMELINE
